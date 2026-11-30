@@ -16,7 +16,7 @@ let risk = null;
 let editing = false;
 let busy = false;
 let lang = state.prefs.lang === 'auto' ? 'en-IN' : state.prefs.lang;
-let config = {sarvam:false,wispr:'windows'};
+let config = {sarvam:false};
 const voice = setupVoice({prefs:() => state.prefs, config:() => config, lang:() => lang});
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); }
@@ -250,7 +250,7 @@ $('composer').onsubmit = async event => {
   voice.stopCapture();
   voice.notice('');
   const selected = state.prefs.lang;
-  const detected = detect(text);
+  const detected = voice.transcriptLanguage(text) || detect(text);
   if (selected !== 'auto') lang = selected;
   else if (detected !== 'en-IN' || !/^\s*(?:at\s+)?\d/i.test(text)) lang = detected;
   voice.status('Understanding…');
@@ -259,7 +259,7 @@ $('composer').onsubmit = async event => {
     const recent = context.lastReminder || state.reminders.at(-1);
     const active = {...context,lastReminder:recent};
     let result = interpret(text,active);
-    if (config.sarvam && detected !== 'en-IN' && result.reply === 'unknown' && !state.prefs.safe) {
+    if (config.sarvam && result.reply === 'unknown' && !state.prefs.safe) {
       try {
         const translated = await api('/api/translate',{text});
         if (translated.text) result = interpret(translated.text,active);
@@ -310,24 +310,6 @@ $('sound').onclick = () => {
   save();
 };
 $('preview-voice').onclick = () => voice.speak(copy('hello',lang));
-$('clear').onclick = () => {
-  if (!confirm('Clear all demo conversations, reminders and settings from this browser?')) return;
-  voice.stopSpeech();
-  state = blank();
-  plan = risk = null;
-  editing = false;
-  context = {};
-  lang = 'en-IN';
-  $('language').value = 'auto';
-  save();
-  preferences();
-  renderLists();
-  renderDecision();
-};
-api('/api/config').then(value => {config = value;}).catch(() => {}).finally(() => {
-  $('provider').textContent = config.sarvam ? 'Sarvam configured. Turn off Safe Mode to enable Sarvam recording, translation and spoken replies.' : 'Sarvam key not set. Browser speech and local demo planning are available.';
-  const hints = {windows:'Ctrl + Win',mac:'Fn on Apple keyboards, or Ctrl + Option',mobile:'the Flow keyboard or bubble'};
-  $('wispr').textContent = hints[config.wispr] ? 'With Wispr Flow installed, focus the message field and use ' + hints[config.wispr] + ' to dictate.' : 'You can use browser dictation or type your message.';
-});
+api('/api/config').then(value => {config = value;}).catch(() => {});
 preferences();
 route();

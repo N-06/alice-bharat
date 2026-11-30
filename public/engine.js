@@ -16,14 +16,25 @@ export const examples = [
   ['UPI collect request', 'Check this UPI collect request: An unknown number asks me to enter my UPI PIN to receive ₹500.']
 ];
 const numeralSets = ['०१२३४५६७८९','౦౧౨౩౪౫౬౭౮౯','௦௧௨௩௪௫௬௭௮௯','೦೧೨೩೪೫೬೭೮೯','০১২৩৪৫৬৭৮৯'];
-export function detect(text) {
-  for (const [pattern, lang] of [
-    [/[\u0900-\u097f]/u,'hi-IN'], [/[\u0c00-\u0c7f]/u,'te-IN'],
-    [/[\u0b80-\u0bff]/u,'ta-IN'], [/[\u0c80-\u0cff]/u,'kn-IN'], [/[\u0980-\u09ff]/u,'bn-IN']
-  ]) if (pattern.test(text)) return lang;
-  if (/\b(kal|mujhe|baje|karo)\b/i.test(text)) return 'hi-IN';
-  if (/\b(repu|gurtu|cheppu)\b/i.test(text)) return 'te-IN';
-  return 'en-IN';
+const wordLanguages = [
+  [/\p{Script=Devanagari}|^(?:kal|mujhe|baje|karo)$/iu,'hi-IN'],
+  [/\p{Script=Telugu}|^(?:repu|gurtu|cheppu)$/iu,'te-IN'],
+  [/\p{Script=Tamil}/u,'ta-IN'],
+  [/\p{Script=Kannada}/u,'kn-IN'],
+  [/\p{Script=Bengali}/u,'bn-IN'],
+  [/\p{Script=Latin}/u,'en-IN']
+];
+export function detect(text, preferred) {
+  const counts = new Map();
+  for (const word of text.match(/\p{L}[\p{L}\p{M}]*/gu) || []) {
+    if (/^(?:am|pm)$/i.test(word)) continue;
+    const match = wordLanguages.find(([pattern]) => pattern.test(word));
+    if (match) counts.set(match[1], (counts.get(match[1]) || 0) + 1);
+  }
+  const ranked = [...counts].sort((a,b) => b[1] - a[1]);
+  const top = ranked[0]?.[1];
+  if (top && counts.get(preferred) === top) return preferred;
+  return ranked[0]?.[0] || preferred || 'en-IN';
 }
 export function normalize(text) {
   for (const digits of numeralSets) text = text.replace(new RegExp('[' + digits + ']', 'gu'), digit => digits.indexOf(digit));
