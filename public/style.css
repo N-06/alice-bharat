@@ -23,7 +23,6 @@ nav a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-h
 nav span { width: 22px; text-align: center; font-size: 1.2rem; }
 nav a:hover, nav a[aria-current] { background: #223c70; color: white; }
 .sidebar-foot { margin-top: auto; padding: 12px 9px 0; color: #c3d1ea; font-size: .875rem; }
-.demo { display: inline-block; white-space: nowrap; color: #234184; background: #e8efff; border-radius: 99px; padding: 6px 10px; font-size: .8rem; font-weight: 720; }
 main { width: min(100%, 1360px); margin: 0 auto; padding: 22px clamp(18px,4vw,58px) 42px; }
 .top, .top > div, .card-head, .actions { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
 .top { margin-bottom: 22px; }

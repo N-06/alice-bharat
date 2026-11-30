@@ -57,33 +57,67 @@ export function setupVoice({prefs,config,lang}) {
       notice('Live dictation is unavailable in this browser. Try Chrome or Edge, your keyboard’s dictation, or type your message.');
       return finish();
     }
-    const recognition = new Recognition();
-    recognition.lang = prefs().lang === 'auto' ? lang() : prefs().lang;
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
-    recognition.continuous = false;
-    capture = {stop:() => recognition.stop(),abort:() => recognition.abort()};
-    recognition.onstart = () => { if (id === captureId) status('Listening…'); };
-    recognition.onresult = event => {
-      if (id !== captureId) return;
-      fill(Array.from(event.results,item => item[0].transcript).join(' '),prefix);
-    };
-    recognition.onerror = event => {
-      if (id !== captureId || event.error === 'aborted') return;
-      const errors = {
-        'not-allowed':'Microphone access was denied. Enable it in your browser or type your request.',
-        'no-speech':'I couldn’t hear that clearly. Try again closer to the microphone, or type your request.',
-        network:'Browser dictation could not connect. Try again or type your request.',
-        'audio-capture':'No microphone was detected. Check your audio settings or type your request.'
-      };
-      notice(errors[event.error] || 'Dictation failed. Try again or edit your text.');
-    };
-    recognition.onend = () => {
-      if (id !== captureId) return;
+    let recognition;
+    let stopping = false;
+    let transcript = '';
+    const locale = prefs().lang === 'auto' ? lang() : prefs().lang;
+
+    function complete() {
       finish();
       if (input.value !== prefix.trimEnd()) input.focus();
+    }
+
+    function listen() {
+      const session = new Recognition();
+      const existing = transcript;
+      recognition = session;
+      session.lang = locale;
+      session.interimResults = true;
+      session.maxAlternatives = 1;
+      session.continuous = true;
+      session.onstart = () => {
+        if (id === captureId && !stopping) status('Listening… tap to stop');
+      };
+      session.onresult = event => {
+        if (id !== captureId || recognition !== session) return;
+        const text = Array.from(event.results,item => item[0].transcript.trim()).filter(Boolean).join(' ');
+        transcript = [existing,text].filter(Boolean).join(' ');
+        fill(transcript,prefix);
+      };
+      session.onerror = event => {
+        if (id !== captureId || recognition !== session || event.error === 'no-speech' || stopping) return;
+        const errors = {
+          'not-allowed':'Microphone access was denied. Enable it in your browser or type your request.',
+          network:'Browser dictation could not connect. Try again or type your request.',
+          'audio-capture':'No microphone was detected. Check your audio settings or type your request.'
+        };
+        notice(errors[event.error] || 'Dictation failed. Try again or edit your text.');
+        stopping = true;
+      };
+      session.onend = () => {
+        if (id !== captureId || recognition !== session) return;
+        recognition = undefined;
+        if (stopping) return complete();
+        // Browsers can end recognition after silence even in continuous mode.
+        timer = setTimeout(listen, 250);
+      };
+      try { session.start(); }
+      catch {
+        notice('Could not start dictation. Try again or type your request.');
+        complete();
+      }
+    }
+
+    capture = {
+      stop:() => {
+        if (stopping) return;
+        stopping = true;
+        if (recognition) recognition.stop();
+        else complete();
+      },
+      abort:() => recognition?.abort()
     };
-    recognition.start();
+    listen();
   }
   async function sarvamCapture(id,prefix) {
     const stream = await navigator.mediaDevices.getUserMedia({audio:true});
