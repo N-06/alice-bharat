@@ -37,3 +37,5 @@ Wispr Flow is used as an input method. With Flow installed, focus the message fi
 Run `npm test`. The tests cover the cross-app plan, clarification and update without duplication, recurring alarms, all scam examples, representative Indic inputs, transcript masking, and the key-free HTTP handler. The response checks use the same handler as the running server and exercise the page and assets without opening a socket.
 
 `npm start` reported ready on port 3000 without a .env file. `docker compose config` resolved the build and port mapping, with the API key empty. `docker compose up --build` was attempted. The Docker Desktop Linux engine was unavailable in the build session. Browser interaction and live speech still need a device check.
+
+The Judge startup check workflow runs on GitHub after a push. It builds a fresh checkout with Docker Compose, requests the home page and front-end assets on port 3000, and verifies that Sarvam is disabled with no key.

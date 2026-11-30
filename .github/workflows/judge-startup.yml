@@ -1,0 +1,33 @@
+name: Judge startup check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  key-free-docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run prototype tests without secrets
+        run: |
+          test ! -e .env
+          env -u SARVAM_API_KEY node --test
+      - name: Launch a fresh checkout with Docker Compose
+        run: env -u SARVAM_API_KEY docker compose up --build --detach
+      - name: Verify the host port serves Alice and its assets
+        run: |
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:3000/ -o /tmp/alice-home.html
+          grep -F '<title>Alice' /tmp/alice-home.html
+          for asset in style.css app.js engine.js copy.js voice.js; do
+            curl --fail --silent --show-error "http://127.0.0.1:3000/$asset" -o /dev/null
+          done
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/config | grep -F '"sarvam":false'
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose down
