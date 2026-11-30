@@ -19,7 +19,7 @@ jobs:
         run: env -u SARVAM_API_KEY docker compose up --build --detach
       - name: Verify the host port serves Alice and its assets
         run: |
-          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:3000/ -o /tmp/alice-home.html
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-max-time 45 --retry-delay 1 --max-time 5 http://127.0.0.1:3000/ -o /tmp/alice-home.html
           grep -F '<title>Alice' /tmp/alice-home.html
           for asset in style.css app.js engine.js copy.js voice.js; do
             curl --fail --silent --show-error "http://127.0.0.1:3000/$asset" -o /dev/null
