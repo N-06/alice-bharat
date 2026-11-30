@@ -39,3 +39,7 @@ Run `npm test`. The tests cover the cross-app plan, clarification and update wit
 `npm start` reported ready on port 3000 without a .env file. `docker compose config` resolved the build and port mapping, with the API key empty. `docker compose up --build` was attempted. The Docker Desktop Linux engine was unavailable in the build session. Browser interaction and live speech still need a device check.
 
 The Judge startup check workflow runs on GitHub after a push. It builds a fresh checkout with Docker Compose, requests the home page and front-end assets on port 3000, and verifies that Sarvam is disabled with no key.
+
+## Deploy Demo Mode on Vercel
+
+Import this repository as a Vercel project. The checked-in vercel.json serves public/ directly with no build or environment variables. The hosted demo uses browser speech and local planning. Use the Docker setup for optional server-side Sarvam features.
