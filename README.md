@@ -35,6 +35,10 @@ The timetable and contacts are sample data. Alice stores conversations, reminder
 
 The safety check uses local rules to inspect message text and filenames. It leaves links unopened and attachments unscanned.
 
+### Hosted demo speech
+
+For the hackathon demo, choose your spoken language before tapping the microphone. Browser dictation uses one language at a time. Automatic spoken-language detection, mixed-language dictation, and the dedicated Telugu voices require Sarvam. The demo account has insufficient Sarvam credits, so use browser dictation for the live walkthrough.
+
 ## Optional Sarvam integration
 
 For the local Node.js or Docker server, copy `.env.example` to `.env` and set `SARVAM_API_KEY`. On Vercel, set the variable in the project’s Production environment and redeploy. Turn off **Safe Mode** in Settings to enable Sarvam transcription, spoken replies, and translation. With **Auto detect**, Sarvam transcribes mixed-language audio and Alice rewrites the draft in its dominant language. Browser dictation uses a single language at a time. The speaking styles select different Sarvam speakers or use the browser’s available voices.
