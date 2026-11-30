@@ -34,10 +34,14 @@ function button(label, onClick, style = 'quiet') {
   node.addEventListener('click',onClick);
   return node;
 }
+function updateAutoLanguageNote() {
+  $('auto-language-note').hidden = config.sarvam || state.prefs.lang !== 'auto';
+}
 function setLanguage(value) {
   if (!Object.hasOwn(languages,value)) return;
   state.prefs.lang = value;
   $('language').value = value;
+  updateAutoLanguageNote();
   if (value !== 'auto') lang = value;
   save();
   renderDecision();
@@ -318,6 +322,9 @@ $('sound').onclick = () => {
   save();
 };
 $('preview-voice').onclick = () => voice.speak(copy('hello',lang));
-api('/api/config').then(value => {config = value;}).catch(() => {});
+api('/api/config').then(value => {
+  config = value;
+  updateAutoLanguageNote();
+}).catch(() => {});
 preferences();
 route();

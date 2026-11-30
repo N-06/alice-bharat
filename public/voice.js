@@ -203,9 +203,8 @@ export function setupVoice({prefs,config,lang}) {
     try {
       if (config().sarvam && !prefs().safe && navigator.mediaDevices && window.MediaRecorder) await sarvamCapture(id,prefix);
       else {
-        if (prefs().lang === 'auto' && navigator.onLine) {
-          notice(config().sarvam ? 'Turn off Safe Mode for automatic spoken-language detection.' :
-            'Browser dictation uses one language. Select the language you want to speak.');
+        if (config().sarvam && prefs().lang === 'auto' && navigator.onLine) {
+          notice('Turn off Safe Mode for automatic spoken-language detection.');
         }
         browserCapture(id,prefix);
       }
