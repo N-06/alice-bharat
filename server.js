@@ -42,7 +42,18 @@ async function sarvam(route, data, chat = false) {
     },
     body: data instanceof FormData ? data : JSON.stringify(data)
   });
-  if (!response.ok) throw statusError('Sarvam could not complete the request. Try again or use browser mode.',502);
+  if (!response.ok) {
+    const details = await response.json().catch(() => null);
+    const code = details?.error?.code;
+    console.warn('Sarvam request failed', route, response.status);
+    let message = 'Sarvam could not complete the request. Try again or use browser mode.';
+    if (response.status === 401 || code === 'invalid_api_key_error') message = 'Sarvam rejected the API key.';
+    else if (response.status === 403) message = 'Sarvam denied access to this feature.';
+    else if (response.status === 402) message = 'The Sarvam account has insufficient credits.';
+    else if (response.status === 429) message = 'The Sarvam account or model has reached a usage limit.';
+    else if (response.status === 400 || response.status === 422) message = 'Sarvam rejected the speech request parameters.';
+    throw statusError(message,502);
+  }
   return response.json();
 }
 function language(code) {

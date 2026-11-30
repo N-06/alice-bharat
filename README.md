@@ -31,7 +31,7 @@ The interface is in English. Assistant replies and safety cards are available in
 
 ## Data and limitations
 
-The timetable and contacts are sample data. Alice stores conversations, reminders, settings, and draft messages in the current browser. Clear the site's browser data to reset them. Reminders appear in the app without background notifications. Messages stay as local drafts, and payment examples are simulations.
+The timetable and contacts are sample data. Alice stores conversations, reminders, settings, and draft messages in the current browser. Use **Clear conversation history** under **Activity** to remove saved chat. Clear the site's browser data to reset everything. Reminders appear in the app without background notifications. Messages stay as local drafts, and payment examples are simulations.
 
 The safety check uses local rules to inspect message text and filenames. It leaves links unopened and attachments unscanned.
 

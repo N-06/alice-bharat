@@ -92,8 +92,15 @@ function renderChat() {
   };
   $('feed').replaceChildren(...messages.slice(-20).map(make));
   $('feed').scrollTop = $('feed').scrollHeight;
+  $('clear-chat').disabled = busy || state.chat.length === 0;
   $('chat-history').replaceChildren(...(state.chat.length ? [...state.chat].reverse().map(make) : [el('p','No conversations yet.','subtle')]));
 }
+$('clear-chat').onclick = () => {
+  if (busy || !state.chat.length || !confirm('Clear all conversation history in this browser?')) return;
+  state.chat = [];
+  save();
+  renderChat();
+};
 function say(key) {
   const message = copy(key,lang);
   addMessage('assistant',message);
@@ -277,6 +284,7 @@ $('composer').onsubmit = async event => {
     }
   } finally {
     busy = false;
+    $('clear-chat').disabled = state.chat.length === 0;
   }
 };
 $('input').addEventListener('keydown',event => {
