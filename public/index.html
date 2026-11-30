@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f7fc">
+<title>Alice — Voice assistant</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+<aside>
+<a class="brand" href="#home"><span class="mark" aria-hidden="true">✦</span><span>Alice<small>VOICE ASSISTANT</small></span></a>
+<nav aria-label="Main navigation">
+<a href="#home"><span aria-hidden="true">⌂</span>Home</a>
+<a href="#schedule"><span aria-hidden="true">◷</span>Schedule</a>
+<a href="#activity"><span aria-hidden="true">☷</span>Activity</a>
+<a href="#settings"><span aria-hidden="true">⚙</span>Settings</a>
+</nav>
+<div class="sidebar-foot"><span class="demo">● Demo mode</span><p>Timetable, contacts and messages use sample data.</p></div>
+</aside>
+<main id="main" tabindex="-1">
+<header class="top"><strong id="location">Home</strong><div><span class="demo">● Demo mode</span><label class="visually-hidden" for="language">Conversation language</label><select id="language"></select></div></header>
+<section id="home" class="view">
+<div class="hero">
+<div class="hero-copy"><p class="eyebrow">YOUR VOICE ASSISTANT</p><h1>Hi, I’m Alice.</h1><p>Plan your day, draft a message, or check something suspicious. Just ask.</p></div>
+<div class="hero-voice"><div class="orbit"><button type="button" id="mic" aria-label="Start dictation" aria-pressed="false"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg></button></div><span id="voice-state" role="status">Tap to speak</span></div>
+</div>
+<p id="voice-notice" role="status" hidden></p>
+<div class="workspace">
+<section class="card conversation" aria-labelledby="conversation-heading">
+<div class="card-head"><div><h2 id="conversation-heading">Conversation</h2><p>Review your words before sending.</p></div><button type="button" id="sound" class="quiet" aria-pressed="true">Voice on</button></div>
+<div id="feed" role="log" aria-label="Conversation messages"></div>
+<div id="decision"></div>
+<form id="composer"><label for="input" class="visually-hidden">Message Alice</label><textarea id="input" maxlength="3000" rows="2" placeholder="Ask Alice anything…"></textarea><button class="primary" type="submit">Send</button></form>
+</section>
+<section class="suggestions" aria-labelledby="suggestions-heading">
+<h2 id="suggestions-heading">What can I say?</h2>
+<div id="examples"></div>
+<div class="safety-note"><strong>Have a suspicious message?</strong><p>Paste it into the conversation or try a sample.</p><button class="quiet" type="button" data-fill="Check this suspicious message: ">Check a message</button></div>
+</section>
+</div>
+</section>
+<section id="schedule" class="view" hidden><h1>Schedule</h1><p class="intro">Reminders, alarms and tomorrow’s demo timetable.</p><div class="view-grid"><section class="card pane"><h2>Reminders and alarms</h2><div id="reminders"></div><button type="button" class="primary" data-fill="Remind me to ">Add reminder</button></section><section class="card pane"><h2>Tomorrow’s timetable</h2><div id="classes"></div></section></div></section>
+<section id="activity" class="view" hidden><h1>Activity</h1><p class="intro">Review conversations and undo demo actions.</p><div class="view-grid"><section class="card pane"><h2>Action history</h2><div id="history"></div></section><section class="card pane"><h2>Conversation history</h2><div id="chat-history"></div></section></div></section>
+<section id="settings" class="view" hidden><h1>Settings</h1><div class="view-grid"><section class="card pane"><h2>Voice and accessibility</h2><form id="preferences">
+<label>Speaking style<select name="personality"><option>Calm</option><option>Friendly</option><option>Professional</option><option>Energetic</option></select></label>
+<label><input name="speak" type="checkbox"> Read replies aloud</label>
+<label><input name="safe" type="checkbox"> Safe Mode (mask links and sensitive numbers in transcripts)</label>
+<label><input name="large" type="checkbox"> Larger text</label>
+<label><input name="motion" type="checkbox"> Reduce motion</label>
+<button class="quiet" type="button" id="preview-voice">Preview voice</button>
+</form></section><section class="card pane"><h2>Connections and privacy</h2><p id="provider">Checking speech configuration…</p><p>Browser dictation may send audio to your browser’s speech provider. If Sarvam is configured, choosing its microphone sends your short recording to Sarvam. Alice does not store raw audio.</p><p id="wispr">Wispr Flow can dictate into the message field through its keyboard shortcut.</p><p>Demo conversations and task changes are saved in this browser. Payments are never executed.</p><button type="button" id="clear" class="danger quiet">Clear demo data</button></section></div></section>
+</main>
+</div>
+</body>
+</html>
